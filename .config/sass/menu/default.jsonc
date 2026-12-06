@@ -1,0 +1,71 @@
+{
+  // Sass menu. Dotted ids nest: "system.lock" lives under "system".
+  // Fields: icon, label, description, action (shell), target (menu), aliases,
+  // when / checked / disabled (shell guards).
+  "apps": {"icon":"󰀻","label":"Apps"},
+  "apps.zen": {"iconName":"zen-browser","label":"Zen Browser","action":"gtk-launch zen.desktop"},
+  "apps.terminal": {"iconName":"com.mitchellh.ghostty","label":"Terminal","action":"ghostty"},
+  "apps.files": {"iconName":"org.gnome.Nautilus","label":"Files","action":"nautilus"},
+  "apps.figcraft": {"iconName":"ai.storyteller.figcraft","label":"FigCraft","action":"gtk-launch ai.storyteller.figcraft.desktop"},
+  "apps.code": {"iconName":"vscode","label":"VS Code","action":"gtk-launch com.microsoft.VSCode.desktop"},
+
+  "capture": {"icon":"󰄀","label":"Capture"},
+  "capture.region": { "icon":"󰹑","label":"Screenshot Region","action":"g=$(slurp) && [ -n \"$g\" ] && grim -g \"$g\" - | wl-copy"},
+  "capture.display": { "icon":"󰍹","label":"Screenshot Display","action":"grim - | wl-copy"},
+  "capture.window": { "icon":"󰖯","label":"Screenshot Window","action":"~/.config/hypr/scripts/screenshot_window.sh"},
+
+  "appearance": {"icon":"󰏘","label":"Appearance"},
+  "appearance.wallpaper-next": { "icon":"󰸉","label":"Next Wallpaper","action":"~/.config/hypr/scripts/wallpaper-switch.sh next"},
+  "appearance.wallpaper-picker": { "icon":"󰉏","label":"Choose Wallpaper…","action":"~/.config/hypr/scripts/wallpaper-picker.sh"},
+
+  "audio": {"icon":"󰕾","label":"Audio"},
+  "audio.volume-up": { "icon":"󰕾","label":"Volume Up","action":"pamixer -i 5"},
+  "audio.volume-down": { "icon":"󰖀","label":"Volume Down","action":"pamixer -d 5"},
+  "audio.mute": { "icon":"󰖁","label":"Mute Output","action":"pamixer -t"},
+  "audio.mic-mute": { "icon":"󰍬","label":"Mute Microphone","action":"pamixer --default-source -t"},
+
+  "display": {"icon":"󰍹","label":"Display"},
+  "display.brightness-up": { "icon":"󰃠","label":"Brightness Up","action":"brightnessctl set +10%"},
+  "display.brightness-down": { "icon":"󰃞","label":"Brightness Down","action":"brightnessctl set 10%-"},
+
+  "media": {"icon":"󰎆","label":"Media"},
+  "media.play-pause": { "icon":"󰐊","label":"Play / Pause","action":"playerctl play-pause"},
+  "media.next": { "icon":"󰒭","label":"Next Track","action":"playerctl next"},
+  "media.previous": { "icon":"󰒮","label":"Previous Track","action":"playerctl previous"},
+
+  "network": {"icon":"󰖩","label":"Network"},
+  "network.wifi-toggle": { "icon":"󰖩","label":"Toggle Wi-Fi","action":"[ \"$(nmcli -t -f WIFI radio)\" = enabled ] && nmcli radio wifi off || nmcli radio wifi on"},
+  "network.settings": { "icon":"󰒓","label":"Network Settings","action":"nm-connection-editor"},
+  "network.bluetooth-toggle": { "icon":"󰂯","label":"Toggle Bluetooth","action":"bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || bluetoothctl power on"},
+  "network.bluetooth-devices": { "icon":"󰂱","label":"Bluetooth Devices","action":"blueman-manager"},
+
+  "files": {"icon":"󰉋","label":"Files"},
+  "files.home": { "icon":"󰋜","label":"Home","action":"nautilus \"$HOME\""},
+  "files.downloads": { "icon":"󰇚","label":"Downloads","action":"nautilus \"$HOME/Downloads\""},
+  "files.documents": { "icon":"󰈙","label":"Documents","action":"nautilus \"$HOME/Documents\""},
+  "files.pictures": { "icon":"󰉏","label":"Pictures","action":"nautilus \"$HOME/Pictures\""},
+
+  "edit": {"icon":"󰏫","label":"Edit"},
+  "edit.hyprland": { "icon":"󰒓","label":"Hyprland Config","action":"ghostty -e nvim ~/.config/hypr/hyprland.lua"},
+  "edit.launcher": { "icon":"󰏘","label":"Launcher UI","action":"ghostty -e nvim ~/.config/sass/ui/LauncherWindow.qml"},
+  "edit.menu": { "icon":"󰍜","label":"Menu File","action":"ghostty -e nvim ~/.config/sass/menu/default.jsonc"},
+  "edit.settings": { "icon":"󰒓","label":"Launcher Settings","action":"ghostty -e nvim ~/.config/sass/config.json"},
+
+  "system": {"icon":"󰐥","label":"System"},
+  "system.lock": {"icon":"󰌾","label":"Lock Screen","action":"~/.config/hypr/scripts/LockScreen.sh"},
+  "system.logout": { "icon":"󰍃","label":"Log Out","action":"hyprctl dispatch exit"},
+  "system.suspend": { "icon":"󰒲","label":"Suspend","action":"systemctl suspend"},
+  "system.reboot": { "icon":"󰜉","label":"Restart","action":"systemctl reboot"},
+  "system.shutdown": { "icon":"󰐥","label":"Shut Down","action":"systemctl poweroff"},
+
+  "about": {"icon":"󰋼","label":"About"},
+  "about.system": { "icon":"󰋼","label":"System Information","action":"ghostty -e fastfetch"},
+  "about.reload": { "icon":"󰑐","label":"Reload Hyprland","action":"hyprctl reload"},
+  "learn": {"icon":"󰧑","label":"Learn"},
+  "learn.continue": {"icon":"󰐊","label":"Continue Learning","action":"sass-learn next --open"},
+  "learn.add": {"icon":"󰐕","label":"Add Track","action":"ghostty --title=Learn -e bash -lc 'sass-learn add-track; echo; read -n 1 -s -r -p \"Press any key to close\" '"},
+  "learn.add-item": {"icon":"󰐍","label":"Add Item","action":"ghostty --title=Learn -e bash -lc 'sass-learn add-item; echo; read -n 1 -s -r -p \"Press any key to close\" '"},
+  "learn.edit": {"icon":"󰏫","label":"Edit Modules","action":"ghostty --title=Learn -e bash -lc 'sass-learn edit; echo; read -n 1 -s -r -p \"Press any key to close\" '"},
+  "learn.validate": {"icon":"󰗠","label":"Validate Modules","action":"ghostty --title=Learn -e bash -lc 'sass-learn validate; echo; read -n 1 -s -r -p \"Press any key to close\" '"},
+
+}

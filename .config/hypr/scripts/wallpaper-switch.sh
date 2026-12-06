@@ -55,3 +55,4 @@ mkdir -p "$(dirname "$STATE")"
 printf '%s\n' "$img" > "$STATE"
 
 wallust run "$img" >/dev/null 2>&1 || true
+~/.config/sass/scripts/sync-colors.sh >/dev/null 2>&1 || true

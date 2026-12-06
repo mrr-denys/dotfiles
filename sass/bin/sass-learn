@@ -3,7 +3,7 @@
 
 Config:  ~/.config/sass/learning.jsonc   (strict JSON: no comments)
 State:   ~/.local/state/sass/learning.json
-Menu:    generated block in ~/.config/omarchy/extensions/omarchy-menu.jsonc
+Menu:    generated block in ~/.config/sass/menu/extensions.jsonc
 
 Usage:
   sass-learn sync
@@ -35,7 +35,7 @@ HOME = os.path.expanduser("~")
 CONFIG = os.path.join(HOME, ".config", "sass", "learning.jsonc")
 STATE_DIR = os.path.join(HOME, ".local", "state", "sass")
 STATE = os.path.join(STATE_DIR, "learning.json")
-EXTENSION = os.path.join(HOME, ".config", "omarchy", "extensions", "omarchy-menu.jsonc")
+EXTENSION = os.path.join(HOME, ".config", "sass", "menu", "extensions.jsonc")
 
 START = "  // >>> sass-learning (generated) >>>"
 END = "  // <<< sass-learning (generated) <<<"
@@ -184,8 +184,8 @@ def progress(track, state, items):
 def open_command(target):
     target = os.path.expanduser(str(target))
     if target.startswith(("http://", "https://")):
-        return "omarchy-launch-browser " + shlex.quote(target)
-    return "omarchy-launch-editor " + shlex.quote(target)
+        return "xdg-open " + shlex.quote(target)
+    return "ghostty -e nvim " + shlex.quote(target)
 
 
 def render_block(config, state):
@@ -204,7 +204,7 @@ def render_block(config, state):
                 % (
                     track_id,
                     json.dumps(
-                        {"label": "Open reference", "action": open_command(track["open"])},
+                        {"icon": "", "label": "Open reference", "action": open_command(track["open"])},
                         ensure_ascii=False,
                     ),
                 )
@@ -212,6 +212,7 @@ def render_block(config, state):
         for item in items:
             item_id = slug(item["id"])
             entry = {
+                "icon": "",
                 "label": item.get("label", item_id),
                 "checked": "sass-learn done %s %s" % (track_id, item_id),
                 "action": "sass-learn toggle %s %s && sass-learn sync" % (track_id, item_id),
@@ -225,6 +226,7 @@ def render_block(config, state):
                         item_id,
                         json.dumps(
                             {
+                                "icon": "",
                                 "label": "↗ " + item.get("label", item_id),
                                 "when": "! sass-learn done %s %s" % (track_id, item_id),
                                 "action": open_command(item["open"]),

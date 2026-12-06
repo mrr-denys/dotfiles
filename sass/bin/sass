@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Sass launcher control: start | toggle | show | hide
+set -uo pipefail
+
+start() {
+  pgrep -x quickshell >/dev/null && return 0
+  QML2_IMPORT_PATH="$HOME/.config/sass/lib" setsid quickshell -c sass >/dev/null 2>&1 &
+  for _ in {1..30}; do pgrep -x quickshell >/dev/null && return 0; sleep 0.1; done
+}
+
+case "${1:-toggle}" in
+  show) start; exec quickshell ipc -c sass call sass open ;;
+  hide) start; exec quickshell ipc -c sass call sass close ;;
+  start) start ;;
+  toggle|open|close)
+    start
+    exec quickshell ipc -c sass call sass "$1"
+    ;;
+  *) echo "usage: sass start|toggle|open|close" >&2; exit 1 ;;
+esac

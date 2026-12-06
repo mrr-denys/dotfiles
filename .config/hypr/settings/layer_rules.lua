@@ -6,3 +6,9 @@ hl.layer_rule({
     blur = true,
     ignore_alpha = 0.1,
 })
+
+hl.layer_rule({
+    match = { namespace = "sass" },
+    blur = true,
+    ignore_alpha = 0.1,
+})

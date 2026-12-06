@@ -71,5 +71,6 @@ require("settings.layer_rules")
 -- Start the bar with the session (no manual command needed).
 hl.on("hyprland.start", function()
   hl.exec_cmd("pgrep -x waybar >/dev/null || waybar")
+  hl.exec_cmd("~/.local/bin/sass start")
   hl.exec_cmd("~/.config/theme/scripts/theme-set.sh \"$(cat ~/.config/theme/current 2>/dev/null || echo catppuccin)\" \"$(cat ~/.config/theme/current-wallpaper 2>/dev/null || true)\"")
 end)
