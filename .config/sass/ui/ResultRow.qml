@@ -19,6 +19,7 @@ Item {
   required property string glyph
   required property string glyphFont
   required property string iconName
+  required property string iconFile
   required property string thumbnail
   required property string typeLabel
   required property string alias
@@ -31,6 +32,7 @@ Item {
   readonly property string label: row.typeLabel !== "" ? row.typeLabel : row.alias
   readonly property string resolvedIcon: row.iconName !== "" ? Quickshell.iconPath(row.iconName, true) : ""
   readonly property bool hasThumb: row.thumbnail !== ""
+  readonly property bool hasIconFile: row.iconFile !== ""
   readonly property bool showFallback: !row.isSection && row.glyph === "" && row.iconName !== "" && row.resolvedIcon === ""
 
   width: ListView.view ? ListView.view.width : implicitWidth
@@ -76,8 +78,23 @@ Item {
     font.pixelSize: Math.round(11 * row.zoom)
   }
 
+  Image {
+    visible: !row.isSection && row.hasIconFile
+    anchors.left: parent.left
+    anchors.leftMargin: Math.round(14 * row.zoom)
+    anchors.verticalCenter: parent.verticalCenter
+    width: Math.round(20 * row.zoom)
+    height: width
+    source: row.iconFile
+    sourceSize.width: width * 2
+    sourceSize.height: height * 2
+    fillMode: Image.PreserveAspectFit
+    smooth: true
+    asynchronous: true
+  }
+
   Rectangle {
-    visible: !row.isSection && row.hasThumb
+    visible: !row.isSection && row.hasThumb && !row.hasIconFile
     anchors.left: parent.left
     anchors.leftMargin: Math.round(14 * row.zoom)
     anchors.verticalCenter: parent.verticalCenter
@@ -99,7 +116,7 @@ Item {
   }
 
   Image {
-    visible: !row.isSection && !row.hasThumb && row.glyph === "" && row.resolvedIcon !== ""
+    visible: !row.isSection && !row.hasIconFile && !row.hasThumb && row.glyph === "" && row.resolvedIcon !== ""
     anchors.left: parent.left
     anchors.leftMargin: Math.round(14 * row.zoom)
     anchors.verticalCenter: parent.verticalCenter
@@ -113,7 +130,7 @@ Item {
   }
 
   Rectangle {
-    visible: row.showFallback && !row.hasThumb
+    visible: row.showFallback && !row.hasIconFile && !row.hasThumb
     anchors.left: parent.left
     anchors.leftMargin: Math.round(14 * row.zoom)
     anchors.verticalCenter: parent.verticalCenter
@@ -134,7 +151,7 @@ Item {
   }
 
   Text {
-    visible: !row.isSection && !row.hasThumb && row.glyph !== ""
+    visible: !row.isSection && !row.hasIconFile && !row.hasThumb && row.glyph !== ""
     anchors.left: parent.left
     anchors.leftMargin: Math.round(13 * row.zoom)
     anchors.verticalCenter: parent.verticalCenter

@@ -20,6 +20,7 @@ function normalizeItem(id, raw) {
     icon: String(raw.icon || ""),
     iconFont: String(raw.iconFont || ""),
     iconName: String(raw.iconName || ""),
+    iconFile: String(raw.iconFile || ""),
     label: String(raw.label || id),
     title: String(raw.title || ""),
     description: String(raw.description || ""),

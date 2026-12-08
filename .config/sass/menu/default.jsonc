@@ -10,9 +10,9 @@
   "apps.code": {"iconName":"vscode","label":"VS Code","action":"gtk-launch com.microsoft.VSCode.desktop"},
 
   "capture": {"icon":"󰄀","label":"Capture"},
-  "capture.region": { "icon":"󰹑","label":"Screenshot Region","action":"g=$(slurp) && [ -n \"$g\" ] && grim -g \"$g\" - | wl-copy"},
-  "capture.display": { "icon":"󰍹","label":"Screenshot Display","action":"grim - | wl-copy"},
-  "capture.window": { "icon":"󰖯","label":"Screenshot Window","action":"~/.config/hypr/scripts/screenshot_window.sh"},
+  "capture.region": { "iconFile":"~/.config/sass/icons/screenshots.png", "icon":"󰹑","label":"Screenshot Region","action":"g=$(slurp) && [ -n \"$g\" ] && grim -g \"$g\" - | wl-copy"},
+  "capture.display": { "iconFile":"~/.config/sass/icons/screenshots.png", "icon":"󰍹","label":"Screenshot Display","action":"grim - | wl-copy"},
+  "capture.window": { "iconFile":"~/.config/sass/icons/screenshots.png", "icon":"󰖯","label":"Screenshot Window","action":"~/.config/hypr/scripts/screenshot_window.sh"},
 
   "appearance": {"icon":"󰏘","label":"Appearance"},
   "appearance.wallpaper-next": { "icon":"󰸉","label":"Next Wallpaper","action":"~/.config/hypr/scripts/wallpaper-switch.sh next"},

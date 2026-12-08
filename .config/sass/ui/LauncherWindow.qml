@@ -198,6 +198,8 @@ PanelWindow {
   }
 
   function rowData(c, kind) {
+    var iconFile = String(c.iconFile || "")
+    if (iconFile.indexOf("~/") === 0) iconFile = "file://" + Quickshell.env("HOME") + iconFile.slice(1)
     return {
       rowKind: kind,
       itemId: String(c.id || ""),
@@ -206,6 +208,7 @@ PanelWindow {
       glyph: String(c.glyph || ""),
       glyphFont: String(c.glyphFont || ""),
       iconName: String(c.iconName || ""),
+      iconFile: iconFile,
       thumbnail: String(c.thumbnail || ""),
       typeLabel: String(c.typeLabel || ""),
       alias: String(c.alias || ""),
@@ -858,7 +861,7 @@ PanelWindow {
 
           KeyHint {
             anchors.verticalCenter: parent.verticalCenter
-            keys: "⏎"
+            keys: "⇥"
             color: window.look.foreground
             zoom: window.zoom
             pixelSize: Math.round(Style.font.body * window.zoom)

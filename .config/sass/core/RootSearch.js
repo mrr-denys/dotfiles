@@ -37,6 +37,7 @@ var BUILTINS = [
     title: "Clipboard History",
     subtitle: "Clipboard History",
     glyph: "\uf0ea",                     // nf-fa-clipboard
+    iconFile: "~/.config/sass/icons/clipboard-history.png",
     keywords: ["clipboard", "history", "paste", "copy", "pasteboard"],
     run: { push: { kind: "clipboard", title: "Clipboard History" } },
     rootSearch: { when: "always" }
@@ -46,6 +47,7 @@ var BUILTINS = [
     title: "Search Emoji & Symbols",
     subtitle: "Emoji & Symbols",
     glyph: "\uf118",                     // nf-fa-smile_o
+    iconFile: "~/.config/sass/icons/emoji-picker.png",
     keywords: ["emoji", "emoticon", "smiley", "symbols", "picker"],
     run: { push: { kind: "emoji", title: "Search Emoji & Symbols" } },
     rootSearch: { when: "always" }
@@ -55,6 +57,7 @@ var BUILTINS = [
     title: "Calculator History",
     subtitle: "Calculator",
     glyph: "\uf1da",                     // nf-fa-history
+    iconFile: "~/.config/sass/icons/calculator.png",
     keywords: ["calculator", "calc", "math", "history", "conversions"],
     run: { push: { kind: "calculator-history", title: "Calculator History" } },
     rootSearch: { when: "always" }
@@ -157,6 +160,7 @@ function menuCandidate(tree, item, guards, deps) {
     glyph: item.icon,
     glyphFont: item.iconFont,
     iconName: item.iconName || "",
+    iconFile: item.iconFile || "",
     checked: !!(item.isCurrent || (guards && guards.checked && guards.checked[item.id])),
     disabled: !!(guards && guards.disabled && guards.disabled[item.id]),
     rootSearch: { when: crumbs.length === 0 ? "always" : "searching" }

@@ -17,3 +17,6 @@ __pycache__/
 .config/swaync/theme-colors.css
 .config/ghostty/themes/
 .config/kitty/current-theme.conf
+
+# Raycast command icons (extracted locally from the Raycast dmg)
+.config/sass/icons/

@@ -1,45 +1,38 @@
-# Raycast asset extraction
+# Raycast assets
 
-Goal: pull the real icon art and style constants out of a Raycast install so
-Sass can match it, instead of guessing.
+No macOS VM is required. The Raycast `.dmg` is a plain HFS+ image inside a
+UDIF wrapper, and `7z` extracts it on Linux. The app bundle contains the real
+built-in command icons and the whole frontend bundle (CSS, TSX, JS).
 
-## Reality check on `/usr/bin/assetutil`
+## Icons
 
-- It exists on macOS (`/usr/bin/assetutil`) and is the tool that *lists* what is
-  inside a `.car` asset catalog.
-- It is a Mach-O binary linked against macOS frameworks. It cannot be copied to
-  Linux and run there.
-- It does not export pixels. For actual PNGs use `cartool` or `acextract`
-  (the script tries both and falls back to copying the `.car` raw — those can
-  be parsed off-device later).
+```bash
+# downloads the current build and installs the command icons
+sass/tools/raycast-icons.sh
 
-## macOS VM path
+# or from a dmg you already have
+sass/tools/raycast-icons.sh ~/Downloads/Raycast.dmg
+```
 
-1. Create a macOS VM (UTM/QEMU or VMware). 40 GB disk, 8 GB RAM minimum.
-   Note: Apple's licence only allows macOS virtualisation on Apple hardware.
-2. Install Raycast from <https://www.raycast.com/download/mac> (drag to
-   `/Applications`). You do **not** need to sign in — the assets are on disk.
-3. Copy `raycast-extract.sh` into the VM and run:
+Icons land in `~/.config/sass/icons/` as `clipboard-history.png`,
+`quicklinks.png`, `snippets.png`, `calculator.png`, `emoji-picker.png`,
+`file-search.png`, `screenshots.png`, `translator.png`, `notes.png`, … and are
+git-ignored because they are Raycast assets that stay on this machine.
 
-   ```bash
-   chmod +x raycast-extract.sh
-   ./raycast-extract.sh
-   ```
+Menu entries reference them with `"iconFile": "~/.config/sass/icons/<name>.png"`.
+`ResultRow` prefers `iconFile`, then `thumbnail`, then `iconName`, then a glyph.
 
-   It copies loose resources, every `.car`, `assetutil --info` JSON, the
-   `.jsbundle`/`app.asar`, and zips everything to `~/raycast-dump.zip`.
+## Frontend bundle
 
-4. Move the zip to the Linux box (shared folder, `scp`, or a cloud drive) and
-   put it in `/tmp/opencode/`.
+`Raycast.app/Contents/Resources/macos-app_RaycastDesktopApp.bundle/Contents/Resources/frontend`
+holds the compiled UI: hundreds of PNG/SVG assets, per-view CSS and the TSX/JS
+for the AI chat, calculator, translator, clipboard views, windows, store, etc.
+That is the source of truth for spacing, colours, radii and view behaviour when
+we need to match something beyond the icon art.
 
-## What we do with the dump on Linux
+## If you still want a VM
 
-- **Icons** — map catalog names to menu entries, add an `iconFile` field to the
-  menu schema so `ResultRow` can load local PNGs directly (no `~/.local/share`
-  writes).
-- **Style** — Raycast uses React Native for macOS, so the `.jsbundle` is plain
-  JS. REA can read it here on Linux to recover colours, radii, sizes, view
-  modes and icon names for the detail pane, AI view, calculator and translator.
-- **Coverage** — this is how we get *all* the built-in command icons
-  (Clipboard, Quicklinks, Snippets, Calculator, AI, File Search, Notes, Focus,
-  Emoji, Screenshots, Translate, Calendar, Window Management), not just one.
+`raycast-extract.sh` packages the app bundle plus `assetutil --info` metadata
+from a real macOS install (e.g. a VM). It is only useful when you want the
+native `Assets.car` renditions that are not present as loose files. The DMG
+path above already covers the UI assets.
