@@ -858,9 +858,10 @@ PanelWindow {
 
           KeyHint {
             anchors.verticalCenter: parent.verticalCenter
-            keys: "↵"
+            keys: "⏎"
             color: window.look.foreground
             zoom: window.zoom
+            pixelSize: Math.round(Style.font.body * window.zoom)
           }
         }
 
@@ -1018,25 +1019,16 @@ PanelWindow {
           height: window.px(16)
           anchors.verticalCenter: parent.verticalCenter
 
-          // App mark: the footer identity is the launcher itself, so it gets a
-          // crisp monochrome tile instead of a tiny nerd-font penguin.
-          Rectangle {
-            anchors.fill: parent
+          // App mark: the launcher identity stays Tux, crisp at footer size.
+          Text {
+            anchors.centerIn: parent
             visible: !window.toast
-            radius: window.px(4)
-            color: Util.alpha(window.look.foreground, 0.10)
-            border.width: 1
-            border.color: Util.alpha(window.look.foreground, 0.12)
-
-            Text {
-              anchors.centerIn: parent
-              text: "S"
-              color: window.look.foreground
-              opacity: 0.9
-              font.family: window.look.fontFamily
-              font.pixelSize: window.px(9)
-              font.weight: Font.DemiBold
-            }
+            textFormat: Text.PlainText
+            text: "\uf31a"
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: window.px(15)
+            color: window.look.foreground
+            opacity: 0.9
           }
 
           Text {

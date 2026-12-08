@@ -27,7 +27,7 @@ var BUILTINS = [
     id: "builtin:menu",
     title: "General",
     subtitle: "Commands, apps and system actions",
-    glyph: "\uf0c9",                     // nf-fa-bars
+    glyph: "\uf31a",                     // nf-linux-tux
     keywords: ["menu", "sass", "commands", "actions", "settings"],
     run: { push: { kind: "menu", menuId: "root", title: "General" } },
     rootSearch: { when: "always" }
