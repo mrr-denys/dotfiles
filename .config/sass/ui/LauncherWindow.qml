@@ -1018,8 +1018,8 @@ PanelWindow {
 
         Item {
           id: footerMark
-          width: window.px(22)
-          height: window.px(22)
+          width: window.px(33)
+          height: window.px(33)
           anchors.verticalCenter: parent.verticalCenter
 
           // Footer identity: two-line menu mark inside a soft round tile.
@@ -1035,18 +1035,18 @@ PanelWindow {
             anchors.fill: parent
 
             Rectangle {
-              x: window.px(5)
-              y: window.px(7)
-              width: window.px(13)
-              height: Math.max(2, Math.round(window.px(2)))
+              x: window.px(6)
+              y: window.px(11)
+              width: window.px(20)
+              height: Math.max(3, Math.round(window.px(3)))
               radius: height / 2
               color: "#e5e5e5"
             }
             Rectangle {
-              x: window.px(5)
-              y: window.px(7) + Math.max(2, Math.round(window.px(2))) + window.px(4)
-              width: window.px(9)
-              height: Math.max(2, Math.round(window.px(2)))
+              x: window.px(6)
+              y: window.px(11) + Math.max(3, Math.round(window.px(3))) + window.px(5)
+              width: window.px(13)
+              height: Math.max(3, Math.round(window.px(3)))
               radius: height / 2
               color: "#e5e5e5"
             }
