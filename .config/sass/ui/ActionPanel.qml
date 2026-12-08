@@ -91,7 +91,7 @@ Rectangle {
           text: modelData.icon || ""
           color: panel.look.foreground
           opacity: 0.75
-          font.family: modelData.icon === "" ? Style.font.family : panel.look.fontFamily
+          font.family: "JetBrainsMono Nerd Font"
           font.pixelSize: panel.px(13)
         }
 

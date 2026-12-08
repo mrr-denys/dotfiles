@@ -52,6 +52,8 @@ PanelWindow {
   property var actions: []
   property var toast: null
   property int historyIndex: -1
+  readonly property bool showDetail: window.view.kind === "clipboard" && !window.compact && rows.count > 0
+  property var detailData: null
 
   // Ctrl+P root filter (RootSearch.FILTERS), Ctrl+T toast actions,
   // Ctrl+Shift+K About panel and the confirm alert.
@@ -79,9 +81,9 @@ PanelWindow {
   readonly property bool atRoot: window.stack.length === 1
   readonly property bool compact: window.general.windowMode === "compact" && window.atRoot && !window.query
   readonly property string placeholder: window.view.kind === "alias" ? "Type an alias, then press ↵"
-    : window.view.kind === "menu" ? "Search " + window.view.title + "…"
     : window.view.kind === "calculator-history" ? "Search calculations…"
-    : "Search for apps and commands…"
+    : window.atRoot ? "Search for apps and commands…"
+    : "Search " + window.view.title + "…"
 
   readonly property int cardWidth: Math.min(px(580), width - Style.gapsOut * 2)
   readonly property int fullHeight: Math.min(px(380), height - Style.gapsOut * 2)
@@ -204,6 +206,7 @@ PanelWindow {
       glyph: String(c.glyph || ""),
       glyphFont: String(c.glyphFont || ""),
       iconName: String(c.iconName || ""),
+      thumbnail: String(c.thumbnail || ""),
       typeLabel: String(c.typeLabel || ""),
       alias: String(c.alias || ""),
       count: Number(c.count || 0),
@@ -246,6 +249,7 @@ PanelWindow {
       window.argFocus = -1
     }
     window.argDefs = window.selectedRow && window.selectedRow.argsJson ? JSON.parse(window.selectedRow.argsJson) : []
+    window.refreshDetail()
     if (index >= 0) list.positionViewAtIndex(index, ListView.Contain)
     if (index === window.nextSelectable(-1, 1)) list.positionViewAtBeginning()
   }
@@ -288,6 +292,13 @@ PanelWindow {
     if (window.searchPending || !window.selectedRow) return []
     var r = window.backend.callSync("rootSearch.getActions", { id: window.selectedRow.itemId })
     return r.ok ? r.data : []
+  }
+
+  // Detail model for the right pane; only clipboard exposes one today.
+  function refreshDetail() {
+    if (!window.showDetail || !window.selectedRow) { window.detailData = null; return }
+    var r = window.backend.callSync("clipboard.getDetail", { id: window.selectedRow.itemId })
+    window.detailData = r.ok ? r.data : null
   }
 
   function perform(actionId, index) {
@@ -701,7 +712,7 @@ PanelWindow {
           visible: window.atRoot
           textFormat: Text.PlainText
           text: ""
-          font.family: window.look.fontFamily
+          font.family: "JetBrainsMono Nerd Font"
           font.pixelSize: window.px(20)
           color: window.look.foreground
           opacity: 0.9
@@ -712,7 +723,7 @@ PanelWindow {
           visible: !window.atRoot
           textFormat: Text.PlainText
           text: ""
-          font.family: window.look.fontFamily
+          font.family: "JetBrainsMono Nerd Font"
           font.pixelSize: window.px(15)
           color: window.look.foreground
           opacity: 0.7
@@ -886,7 +897,10 @@ PanelWindow {
 
       ListView {
         id: list
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: detailLoader.left
         anchors.topMargin: window.px(4)
         anchors.bottomMargin: window.px(4)
         visible: window.view.kind !== "alias"
@@ -907,6 +921,21 @@ PanelWindow {
         }
       }
 
+      Loader {
+        id: detailLoader
+        active: window.showDetail
+        visible: active
+        width: active ? Math.round(window.cardWidth * 0.40) : 0
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        sourceComponent: DetailPane {
+          look: window.look
+          zoom: window.zoom
+          detail: window.detailData
+        }
+      }
+
       Column {
         anchors.centerIn: parent
         spacing: window.px(8)
@@ -922,7 +951,7 @@ PanelWindow {
             visible: window.view.kind !== "alias"
             textFormat: Text.PlainText
             text: ""
-            font.family: window.look.fontFamily
+            font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: window.px(36)
             color: window.look.foreground
             opacity: 0.9
@@ -934,7 +963,7 @@ PanelWindow {
             textFormat: Text.PlainText
             text: ""
             color: window.look.accent
-            font.family: window.look.fontFamily
+            font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: window.px(28)
           }
         }
@@ -943,7 +972,7 @@ PanelWindow {
           textFormat: Text.PlainText
           text: window.view.kind === "alias" ? window.view.title
             : window.view.kind === "calculator-history" && !window.query ? "No Calculations Yet"
-            : (window.backend.ready ? "No results" : "Loading…")
+            : (window.backend.ready ? (window.query ? "No results for “" + window.query + "”" : "No results") : "Loading…")
           color: window.look.foreground
           font.family: window.look.fontFamily
           font.pixelSize: Math.round(Style.font.title * window.zoom)
@@ -995,7 +1024,7 @@ PanelWindow {
             visible: !window.toast
             textFormat: Text.PlainText
             text: ""
-            font.family: window.look.fontFamily
+            font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: window.px(14)
             color: window.look.foreground
             opacity: 0.9
@@ -1006,7 +1035,7 @@ PanelWindow {
             visible: !!window.toast
             textFormat: Text.PlainText
             text: window.toast && window.toast.style === "failure" ? "" : ""
-            font.family: window.look.fontFamily
+            font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: window.px(12)
             color: window.toast && window.toast.style === "failure" ? "#e06c75" : window.look.accent
           }
@@ -1017,9 +1046,21 @@ PanelWindow {
           textFormat: Text.PlainText
           text: window.toast ? window.toast.title : window.view.title
           color: window.look.foreground
-          opacity: window.toast ? 0.9 : 0.6
+          opacity: window.toast ? 0.9 : 0.9
           elide: Text.ElideRight
-          width: Math.min(implicitWidth, footer.width / 2)
+          width: Math.min(implicitWidth, footer.width / 3)
+          font.family: window.look.fontFamily
+          font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
+        }
+        Text {
+          visible: !window.toast && !window.atRoot && window.selectedRow && window.selectedRow.subtitle !== "" && window.view.kind !== "alias"
+          anchors.verticalCenter: parent.verticalCenter
+          textFormat: Text.PlainText
+          text: window.selectedRow ? window.selectedRow.subtitle : ""
+          color: window.look.foreground
+          opacity: 0.5
+          elide: Text.ElideRight
+          width: Math.min(implicitWidth, footer.width / 4)
           font.family: window.look.fontFamily
           font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
         }

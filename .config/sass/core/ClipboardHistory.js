@@ -170,10 +170,15 @@ function relativeTime(ms, nowMs) {
 
 function candidate(entry, nowMs) {
   var cat = primaryCategory(entry)
+  var files = entry.type === "text" ? filePaths(entry.text) : []
+  var thumb = entry.type === "image" && entry.path
+    ? "file://" + entry.path
+    : (files.length === 1 && isImagePath(files[0]) ? "file://" + files[0] : "")
   return {
     id: "clipboard:" + entry.id, type: "command", kind: "clipboard",
     title: title(entry), subtitle: "", typeLabel: relativeTime(entry.updatedAt, nowMs),
-    glyph: GLYPHS[cat], pinned: typeof entry.pinned === "number", rootSearch: { when: "always" }
+    glyph: thumb ? "" : GLYPHS[cat], thumbnail: thumb,
+    pinned: typeof entry.pinned === "number", rootSearch: { when: "always" }
   }
 }
 
@@ -220,7 +225,8 @@ function formatBytes(n) {
 
 function formatDate(ms) {
   var d = new Date(ms)
-  return d.toDateString() + " " + d.toTimeString().slice(0, 5)
+  var date = d.toLocaleDateString(undefined, { month: "short", day: "numeric" })
+  return date + ", " + d.toTimeString().slice(0, 5)
 }
 
 // The detail pane: what to preview, then Information rows (SPEC §8.2) [O].

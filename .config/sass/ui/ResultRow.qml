@@ -19,6 +19,7 @@ Item {
   required property string glyph
   required property string glyphFont
   required property string iconName
+  required property string thumbnail
   required property string typeLabel
   required property string alias
   required property bool checked
@@ -28,6 +29,9 @@ Item {
 
   readonly property bool isSection: row.rowKind === "section"
   readonly property string label: row.typeLabel !== "" ? row.typeLabel : row.alias
+  readonly property string resolvedIcon: row.iconName !== "" ? Quickshell.iconPath(row.iconName, true) : ""
+  readonly property bool hasThumb: row.thumbnail !== ""
+  readonly property bool showFallback: !row.isSection && row.glyph === "" && row.iconName !== "" && row.resolvedIcon === ""
 
   width: ListView.view ? ListView.view.width : implicitWidth
   implicitHeight: row.isSection ? Math.round(26 * row.zoom) : Math.round(44 * row.zoom)
@@ -42,6 +46,8 @@ Item {
     visible: !row.isSection
     radius: Math.round(8 * row.zoom)
     color: row.selected ? row.look.selectedBackground : "transparent"
+    border.width: row.selected ? 1 : 0
+    border.color: Util.alpha(row.look.foreground, 0.14)
   }
 
   Text {
@@ -70,22 +76,65 @@ Item {
     font.pixelSize: Math.round(11 * row.zoom)
   }
 
+  Rectangle {
+    visible: !row.isSection && row.hasThumb
+    anchors.left: parent.left
+    anchors.leftMargin: Math.round(14 * row.zoom)
+    anchors.verticalCenter: parent.verticalCenter
+    width: Math.round(22 * row.zoom)
+    height: width
+    radius: Math.round(4 * row.zoom)
+    clip: true
+    color: Util.alpha(row.look.foreground, 0.08)
+
+    Image {
+      anchors.fill: parent
+      source: row.thumbnail
+      fillMode: Image.PreserveAspectCrop
+      sourceSize.width: parent.width * 2
+      sourceSize.height: parent.height * 2
+      smooth: true
+      asynchronous: true
+    }
+  }
+
   Image {
-    visible: !row.isSection && row.glyph === "" && row.iconName !== ""
+    visible: !row.isSection && !row.hasThumb && row.glyph === "" && row.resolvedIcon !== ""
     anchors.left: parent.left
     anchors.leftMargin: Math.round(14 * row.zoom)
     anchors.verticalCenter: parent.verticalCenter
     width: Math.round(20 * row.zoom)
     height: width
-    source: row.iconName !== "" ? Quickshell.iconPath(row.iconName, true) : ""
+    source: row.resolvedIcon
     sourceSize.width: width * 2
     sourceSize.height: height * 2
     fillMode: Image.PreserveAspectFit
     smooth: true
   }
 
+  Rectangle {
+    visible: row.showFallback && !row.hasThumb
+    anchors.left: parent.left
+    anchors.leftMargin: Math.round(14 * row.zoom)
+    anchors.verticalCenter: parent.verticalCenter
+    width: Math.round(20 * row.zoom)
+    height: width
+    radius: Math.round(5 * row.zoom)
+    color: Util.alpha(row.look.foreground, 0.10)
+
+    Text {
+      anchors.centerIn: parent
+      text: row.title ? row.title.charAt(0).toUpperCase() : "?"
+      color: row.look.foreground
+      opacity: 0.7
+      font.family: row.look.fontFamily
+      font.pixelSize: Math.round(10 * row.zoom)
+      font.weight: Font.DemiBold
+    }
+  }
+
   Text {
-    visible: !row.isSection && row.glyph !== ""
+    visible: !row.isSection && !row.hasThumb && row.glyph !== ""
     anchors.left: parent.left
     anchors.leftMargin: Math.round(13 * row.zoom)
     anchors.verticalCenter: parent.verticalCenter
@@ -94,11 +143,11 @@ Item {
     text: row.glyph
     color: row.look.foreground
     opacity: 0.9
-    font.family: row.glyphFont || Style.font.family
+    font.family: row.glyphFont || "JetBrainsMono Nerd Font"
     font.pixelSize: Math.round(17 * row.zoom)
   }
 
-  Column {
+  Row {
     id: textCol
     visible: !row.isSection
     anchors.left: parent.left
@@ -106,26 +155,28 @@ Item {
     anchors.right: rightSide.left
     anchors.rightMargin: Math.round(10 * row.zoom)
     anchors.verticalCenter: parent.verticalCenter
-    spacing: Math.round(1 * row.zoom)
+    spacing: Math.round(8 * row.zoom)
 
     Text {
-      width: parent.width
+      id: titleText
       text: row.title
       color: row.look.foreground
       elide: Text.ElideRight
+      width: Math.min(implicitWidth, Math.max(0, textCol.width - (subtitleText.visible ? subtitleText.implicitWidth + textCol.spacing : 0)))
       font.family: row.look.fontFamily
       font.pixelSize: Math.round(14 * row.zoom)
       font.weight: row.selected ? Font.DemiBold : Font.Normal
     }
     Text {
+      id: subtitleText
       visible: row.subtitle !== ""
-      width: parent.width
       text: row.subtitle
       color: row.look.foreground
       opacity: 0.5
       elide: Text.ElideRight
+      width: Math.min(implicitWidth, Math.max(0, textCol.width - titleText.width - textCol.spacing))
       font.family: row.look.fontFamily
-      font.pixelSize: Math.round(11 * row.zoom)
+      font.pixelSize: Math.round(12 * row.zoom)
     }
   }
 
@@ -140,7 +191,7 @@ Item {
       visible: row.checked
       text: "\uf00c"
       color: row.look.accent
-      font.family: Style.font.family
+      font.family: "JetBrainsMono Nerd Font"
       font.pixelSize: Math.round(12 * row.zoom)
     }
     Text {
