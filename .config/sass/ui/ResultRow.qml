@@ -73,7 +73,7 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     text: row.count + (row.count === 1 ? " item" : " items")
     color: row.look.foreground
-    opacity: 0.5
+    opacity: 0.4
     font.family: row.look.fontFamily
     font.pixelSize: Math.round(11 * row.zoom)
   }
@@ -181,7 +181,7 @@ Item {
       elide: Text.ElideRight
       width: Math.min(implicitWidth, Math.max(0, textCol.width - (subtitleText.visible ? subtitleText.implicitWidth + textCol.spacing : 0)))
       font.family: row.look.fontFamily
-      font.pixelSize: Math.round(14 * row.zoom)
+      font.pixelSize: Math.round(13 * row.zoom)
       font.weight: row.selected ? Font.DemiBold : Font.Normal
     }
     Text {
@@ -189,11 +189,11 @@ Item {
       visible: row.subtitle !== ""
       text: row.subtitle
       color: row.look.foreground
-      opacity: 0.5
+      opacity: 0.6
       elide: Text.ElideRight
       width: Math.min(implicitWidth, Math.max(0, textCol.width - titleText.width - textCol.spacing))
       font.family: row.look.fontFamily
-      font.pixelSize: Math.round(12 * row.zoom)
+      font.pixelSize: Math.round(13 * row.zoom)
     }
   }
 

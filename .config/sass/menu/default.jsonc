@@ -2,14 +2,15 @@
   // Sass menu. Dotted ids nest: "system.lock" lives under "system".
   // Fields: icon, label, description, action (shell), target (menu), aliases,
   // when / checked / disabled (shell guards).
-  "apps": {"icon":"󰀻","label":"Apps"},
+  "apps": {"iconFile":"~/.config/sass/icons/applications-mac.png","label":"Apps"},
   "apps.zen": {"iconName":"zen-browser","label":"Zen Browser","action":"gtk-launch zen.desktop"},
   "apps.terminal": {"iconName":"com.mitchellh.ghostty","label":"Terminal","action":"ghostty"},
   "apps.files": {"iconName":"org.gnome.Nautilus","label":"Files","action":"nautilus"},
   "apps.figcraft": {"iconName":"ai.storyteller.figcraft","label":"FigCraft","action":"gtk-launch ai.storyteller.figcraft.desktop"},
   "apps.code": {"iconName":"vscode","label":"VS Code","action":"gtk-launch com.microsoft.VSCode.desktop"},
+  "apps.notes": {"iconFile":"~/.config/sass/icons/notes.png","label":"Notes","action":"ghostty -e nvim ~/notes"},
 
-  "capture": {"icon":"󰄀","label":"Capture"},
+  "capture": {"iconFile":"~/.config/sass/icons/screenshots.png","label":"Capture"},
   "capture.region": { "iconFile":"~/.config/sass/icons/screenshots.png", "icon":"󰹑","label":"Screenshot Region","action":"g=$(slurp) && [ -n \"$g\" ] && grim -g \"$g\" - | wl-copy"},
   "capture.display": { "iconFile":"~/.config/sass/icons/screenshots.png", "icon":"󰍹","label":"Screenshot Display","action":"grim - | wl-copy"},
   "capture.window": { "iconFile":"~/.config/sass/icons/screenshots.png", "icon":"󰖯","label":"Screenshot Window","action":"~/.config/hypr/scripts/screenshot_window.sh"},
@@ -39,11 +40,20 @@
   "network.bluetooth-toggle": { "icon":"󰂯","label":"Toggle Bluetooth","action":"bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || bluetoothctl power on"},
   "network.bluetooth-devices": { "icon":"󰂱","label":"Bluetooth Devices","action":"blueman-manager"},
 
-  "files": {"icon":"󰉋","label":"Files"},
+  "files": {"iconFile":"~/.config/sass/icons/file-search.png","label":"Files"},
   "files.home": { "icon":"󰋜","label":"Home","action":"nautilus \"$HOME\""},
   "files.downloads": { "icon":"󰇚","label":"Downloads","action":"nautilus \"$HOME/Downloads\""},
   "files.documents": { "icon":"󰈙","label":"Documents","action":"nautilus \"$HOME/Documents\""},
   "files.pictures": { "icon":"󰉏","label":"Pictures","action":"nautilus \"$HOME/Pictures\""},
+
+  "windows": {"iconFile":"~/.config/sass/icons/navigation-mac.png","label":"Windows"},
+  "windows.float": { "icon":"","label":"Toggle Floating","action":"hyprctl dispatch togglefloating"},
+  "windows.fullscreen": { "icon":"","label":"Toggle Fullscreen","action":"hyprctl dispatch fullscreen 0"},
+  "windows.pin": { "icon":"","label":"Pin Window","action":"hyprctl dispatch pin"},
+  "windows.close": { "icon":"","label":"Close Window","action":"hyprctl dispatch killactive"},
+
+  "focus": {"iconFile":"~/.config/sass/icons/raycast-focus.png","label":"Focus"},
+  "focus.dnd": { "icon":"","label":"Toggle Do Not Disturb","action":"swaync-client -d"},
 
   "edit": {"icon":"󰏫","label":"Edit"},
   "edit.hyprland": { "icon":"󰒓","label":"Hyprland Config","action":"ghostty -e nvim ~/.config/hypr/hyprland.lua"},
@@ -51,7 +61,7 @@
   "edit.menu": { "icon":"󰍜","label":"Menu File","action":"ghostty -e nvim ~/.config/sass/menu/default.jsonc"},
   "edit.settings": { "icon":"󰒓","label":"Launcher Settings","action":"ghostty -e nvim ~/.config/sass/config.json"},
 
-  "system": {"icon":"󰐥","label":"System"},
+  "system": {"iconFile":"~/.config/sass/icons/raycast-system.png","label":"System"},
   "system.lock": {"icon":"󰌾","label":"Lock Screen","action":"~/.config/hypr/scripts/LockScreen.sh"},
   "system.logout": { "icon":"󰍃","label":"Log Out","action":"hyprctl dispatch exit"},
   "system.suspend": { "icon":"󰒲","label":"Suspend","action":"systemctl suspend"},

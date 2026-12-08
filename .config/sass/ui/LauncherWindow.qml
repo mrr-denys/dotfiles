@@ -88,7 +88,7 @@ PanelWindow {
   readonly property int cardWidth: Math.min(px(580), width - Style.gapsOut * 2)
   readonly property int fullHeight: Math.min(px(380), height - Style.gapsOut * 2)
   readonly property int headerHeight: px(56)
-  readonly property int footerHeight: px(34)
+  readonly property int footerHeight: px(38)
 
   ListModel { id: rows }
 
@@ -752,7 +752,7 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         text: window.query || (pills.visible ? "" : window.placeholder)
         color: window.look.foreground
-        opacity: window.query ? 1 : 0.5
+        opacity: window.query ? 1 : 0.4
         font.family: window.look.fontFamily
         font.pixelSize: Math.round(Style.font.heading * window.zoom)
         elide: Text.ElideLeft
@@ -882,7 +882,7 @@ PanelWindow {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: Style.spacing.hairline
-        color: Util.alpha(window.look.foreground, 0.12)
+        color: Util.alpha(window.look.foreground, 0.10)
         visible: !window.compact
       }
     }
@@ -1000,14 +1000,14 @@ PanelWindow {
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       height: window.footerHeight
-      color: "transparent"
+      color: Util.alpha(window.look.foreground, 0.05)
 
       Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         height: Style.spacing.hairline
-        color: Util.alpha(window.look.foreground, 0.12)
+        color: Util.alpha(window.look.foreground, 0.10)
       }
 
       Row {
@@ -1062,7 +1062,7 @@ PanelWindow {
           textFormat: Text.PlainText
           text: window.selectedRow ? window.selectedRow.subtitle : ""
           color: window.look.foreground
-          opacity: 0.5
+          opacity: 0.6
           elide: Text.ElideRight
           width: Math.min(implicitWidth, footer.width / 4)
           font.family: window.look.fontFamily

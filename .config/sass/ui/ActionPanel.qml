@@ -37,10 +37,10 @@ Rectangle {
 
   width: px(340)
   height: Math.min(px(360), list.contentHeight + searchRow.height + px(16))
-  radius: Style.cornerRadius
+  radius: px(10)
   color: look.background
   border.width: 1
-  border.color: Util.alpha(look.foreground, 0.15)
+  border.color: Util.alpha(look.foreground, 0.20)
 
   MouseArea { anchors.fill: parent }
 
