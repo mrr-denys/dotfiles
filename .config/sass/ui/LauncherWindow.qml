@@ -1,4 +1,5 @@
 import QtQuick
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Wayland
 import sass.Commons as Commons
@@ -88,7 +89,7 @@ PanelWindow {
   readonly property int cardWidth: Math.min(px(580), width - Style.gapsOut * 2)
   readonly property int fullHeight: Math.min(px(380), height - Style.gapsOut * 2)
   readonly property int headerHeight: px(56)
-  readonly property int footerHeight: px(38)
+  readonly property int footerHeight: px(70)
 
   ListModel { id: rows }
 
@@ -362,10 +363,10 @@ PanelWindow {
   // Quick AI: hand the current query to a browser AI search.
   // Override the target with SASS_QUICK_AI (use %s for the query).
   function quickAI() {
-    var template = Quickshell.env("SASS_QUICK_AI") || "https://www.perplexity.ai/search?q=%s"
+    var template = Quickshell.env("SASS_QUICK_AI") || "https://duck.ai/chat?t=ffab&assist=true&prompt=%s"
     var q = String(window.query || "").trim()
     var url = template.indexOf("%s") >= 0 ? template.replace("%s", encodeURIComponent(q)) : template
-    if (!q) url = url.replace(/[?&]q=$/, "")
+    if (!q) url = url.replace(/[?&](q|prompt)=$/, "")
     Util.execArgv(["xdg-open", url])
     window.dismissRequested()
   }
@@ -840,9 +841,8 @@ PanelWindow {
         anchors.rightMargin: window.px(16)
         anchors.verticalCenter: parent.verticalCenter
         height: window.px(26)
-        width: quickAIRow.implicitWidth + window.px(18)
-        radius: window.px(9)
-        color: Util.alpha(window.look.foreground, quickAIMouse.containsMouse ? 0.12 : 0.07)
+        width: quickAIRow.implicitWidth
+        color: "transparent"
 
         Row {
           id: quickAIRow
@@ -893,7 +893,7 @@ PanelWindow {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: header.bottom
-      anchors.bottom: footer.top
+      anchors.bottom: parent.bottom
       anchors.leftMargin: window.px(8)
       anchors.rightMargin: window.px(8)
 
@@ -907,7 +907,12 @@ PanelWindow {
         anchors.bottomMargin: window.px(4)
         visible: window.view.kind !== "alias"
         clip: true
+        layer.enabled: true
+        layer.effect: OpacityMask {
+          maskSource: listMask
+        }
         model: rows
+        footer: Item { height: window.px(62) }
         reuseItems: true
         boundsBehavior: Flickable.StopAtBounds
 
@@ -921,6 +926,15 @@ PanelWindow {
           onHovered: function(i, item, mouse) {}
           onClicked: function(i) { window.perform("open", i) }
         }
+      }
+
+      Image {
+        id: listMask
+        anchors.fill: list
+        visible: false
+        source: "../assets/list-fade.png"
+        fillMode: Image.Stretch
+        smooth: true
       }
 
       Loader {
@@ -993,99 +1007,81 @@ PanelWindow {
       }
     }
 
-    Rectangle {
+    Item {
       id: footer
       visible: !window.compact
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       height: window.footerHeight
-      color: Util.alpha(window.look.foreground, 0.05)
+      z: 4
 
-      Rectangle {
+      // Floating menu button (bottom-left): circular charcoal glass.
+      Item {
+        id: footerMark
+        width: window.px(38)
+        height: window.px(38)
         anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: Style.spacing.hairline
-        color: Util.alpha(window.look.foreground, 0.10)
+        anchors.leftMargin: window.px(15)
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: window.px(15)
+
+        Rectangle {
+          anchors.fill: parent
+          radius: width / 2
+          color: Util.alpha("#2d2d30", 0.78)
+          border.width: 1
+          border.color: Util.alpha("#ffffff", 0.12)
+        }
+
+        // Two thin rounded bars, left-aligned inside the circle.
+        Rectangle {
+          visible: !window.toast
+          x: Math.round((footerMark.width - window.px(15)) / 2)
+          y: Math.round((footerMark.height - (Math.max(2, Math.round(window.px(2))) * 2 + window.px(4))) / 2)
+          width: window.px(15)
+          height: Math.max(2, Math.round(window.px(2)))
+          radius: height / 2
+          color: "#d4d4d8"
+        }
+        Rectangle {
+          visible: !window.toast
+          x: Math.round((footerMark.width - window.px(15)) / 2)
+          y: Math.round((footerMark.height - (Math.max(2, Math.round(window.px(2))) * 2 + window.px(4))) / 2) + Math.max(2, Math.round(window.px(2))) + window.px(4)
+          width: window.px(9)
+          height: Math.max(2, Math.round(window.px(2)))
+          radius: height / 2
+          color: "#d4d4d8"
+        }
+
+        Text {
+          anchors.centerIn: parent
+          visible: !!window.toast
+          textFormat: Text.PlainText
+          text: window.toast && window.toast.style === "failure" ? "" : ""
+          font.family: "JetBrainsMono Nerd Font"
+          font.pixelSize: window.px(13)
+          color: window.toast && window.toast.style === "failure" ? "#e06c75" : window.look.accent
+        }
       }
 
+      // Toast title floats beside the button; the header already names subviews.
       Row {
-        anchors.left: parent.left
-        anchors.leftMargin: window.px(16)
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: footerMark.right
+        anchors.leftMargin: window.px(10)
+        anchors.verticalCenter: footerMark.verticalCenter
         spacing: window.px(8)
 
-        Item {
-          id: footerMark
-          width: window.px(33)
-          height: window.px(33)
-          anchors.verticalCenter: parent.verticalCenter
-
-          // Footer identity: two-line menu mark inside a soft round tile.
-          Rectangle {
-            visible: !window.toast
-            anchors.fill: parent
-            radius: width / 2
-            color: Util.alpha(window.look.foreground, 0.08)
-          }
-
-          Item {
-            visible: !window.toast
-            anchors.fill: parent
-
-            Rectangle {
-              x: window.px(6)
-              y: window.px(11)
-              width: window.px(20)
-              height: Math.max(3, Math.round(window.px(3)))
-              radius: height / 2
-              color: "#e5e5e5"
-            }
-            Rectangle {
-              x: window.px(6)
-              y: window.px(11) + Math.max(3, Math.round(window.px(3))) + window.px(5)
-              width: window.px(13)
-              height: Math.max(3, Math.round(window.px(3)))
-              radius: height / 2
-              color: "#e5e5e5"
-            }
-          }
-
-          Text {
-            anchors.centerIn: parent
-            visible: !!window.toast
-            textFormat: Text.PlainText
-            text: window.toast && window.toast.style === "failure" ? "" : ""
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: window.px(12)
-            color: window.toast && window.toast.style === "failure" ? "#e06c75" : window.look.accent
-          }
-        }
         Text {
           id: footerStatus
-          // Root view is identified by the menu mark alone; subviews and
-          // toasts still show their context text.
-          visible: !!window.toast || !window.atRoot
+          visible: !!window.toast
           anchors.verticalCenter: parent.verticalCenter
           textFormat: Text.PlainText
           text: window.toast ? window.toast.title : window.view.title
           color: window.look.foreground
-          opacity: window.toast ? 0.9 : 0.9
+          opacity: 0.9
           elide: Text.ElideRight
           width: Math.min(implicitWidth, footer.width / 3)
-          font.family: window.look.fontFamily
-          font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
-        }
-        Text {
-          visible: !window.toast && !window.atRoot && window.selectedRow && window.selectedRow.subtitle !== "" && window.view.kind !== "alias"
-          anchors.verticalCenter: parent.verticalCenter
-          textFormat: Text.PlainText
-          text: window.selectedRow ? window.selectedRow.subtitle : ""
-          color: window.look.foreground
-          opacity: 0.6
-          elide: Text.ElideRight
-          width: Math.min(implicitWidth, footer.width / 4)
           font.family: window.look.fontFamily
           font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
         }
@@ -1098,60 +1094,73 @@ PanelWindow {
         }
       }
 
-      Row {
+      // Floating action pill (bottom-right): Run / Actions.
+      Rectangle {
         id: footerActions
         anchors.right: parent.right
-        anchors.rightMargin: window.px(14)
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: window.px(8)
+        anchors.rightMargin: window.px(15)
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: window.px(15)
+        height: window.px(38)
+        width: actionsRow.implicitWidth + window.px(28)
+        radius: height / 2
+        color: Util.alpha("#2d2d30", 0.78)
+        border.width: 1
+        border.color: Util.alpha("#ffffff", 0.12)
 
         readonly property var primary: {
           window.selectedRow
           window.backend.storeRevision
-          if (window.view.kind === "alias") return { title: "Save Alias", shortcut: "↵" }
+          if (window.view.kind === "alias") return { title: "Save Alias", shortcut: "\u21b5" }
           var list = window.actionsForSelected()
           return list.length ? list[0] : null
         }
 
-        Text {
-          visible: footerActions.primary !== null
-          anchors.verticalCenter: parent.verticalCenter
-          textFormat: Text.PlainText
-          text: footerActions.primary ? footerActions.primary.title : ""
-          color: window.look.foreground
-          font.family: window.look.fontFamily
-          font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
-        }
-        KeyHint {
-          visible: footerActions.primary !== null
-          anchors.verticalCenter: parent.verticalCenter
-          keys: "↵"
-          color: window.look.foreground
-          zoom: window.zoom
-        }
-        Rectangle {
-          visible: window.view.kind !== "alias"
-          anchors.verticalCenter: parent.verticalCenter
-          width: 1
-          height: window.px(14)
-          color: Util.alpha(window.look.foreground, 0.2)
-        }
-        Text {
-          visible: window.view.kind !== "alias"
-          anchors.verticalCenter: parent.verticalCenter
-          textFormat: Text.PlainText
-          text: "Actions"
-          color: window.look.foreground
-          opacity: 0.7
-          font.family: window.look.fontFamily
-          font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
-        }
-        KeyHint {
-          visible: window.view.kind !== "alias"
-          anchors.verticalCenter: parent.verticalCenter
-          keys: window.actionPanelKeys
-          color: window.look.foreground
-          zoom: window.zoom
+        Row {
+          id: actionsRow
+          anchors.centerIn: parent
+          spacing: window.px(8)
+
+          Text {
+            visible: footerActions.primary !== null
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
+            text: footerActions.primary ? footerActions.primary.title : ""
+            color: window.look.foreground
+            font.family: window.look.fontFamily
+            font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
+          }
+          KeyHint {
+            visible: footerActions.primary !== null
+            anchors.verticalCenter: parent.verticalCenter
+            keys: "\u21b5"
+            color: window.look.foreground
+            zoom: window.zoom
+          }
+          Rectangle {
+            visible: window.view.kind !== "alias"
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: window.px(14)
+            color: Util.alpha("#ffffff", 0.12)
+          }
+          Text {
+            visible: window.view.kind !== "alias"
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
+            text: "Actions"
+            color: window.look.foreground
+            opacity: 0.7
+            font.family: window.look.fontFamily
+            font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
+          }
+          KeyHint {
+            visible: window.view.kind !== "alias"
+            anchors.verticalCenter: parent.verticalCenter
+            keys: window.actionPanelKeys
+            color: window.look.foreground
+            zoom: window.zoom
+          }
         }
       }
     }
