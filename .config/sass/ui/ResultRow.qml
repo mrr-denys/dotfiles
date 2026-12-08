@@ -10,6 +10,7 @@ Item {
   property var appLibrary: null
   property real zoom: 1
   property bool selected: false
+  property bool isHovered: false
 
   required property int index
   required property string rowKind
@@ -47,7 +48,7 @@ Item {
     anchors.bottomMargin: Math.round(1 * row.zoom)
     visible: !row.isSection
     radius: Math.round(8 * row.zoom)
-    color: row.selected ? row.look.selectedBackground : "transparent"
+    color: row.selected ? row.look.selectedBackground : (row.isHovered ? Util.alpha(row.look.foreground, 0.05) : "transparent")
     border.width: row.selected ? 1 : 0
     border.color: Util.alpha(row.look.foreground, 0.14)
   }
@@ -222,9 +223,12 @@ Item {
   }
 
   MouseArea {
+    id: hoverArea
     anchors.fill: parent
     hoverEnabled: true
     onPositionChanged: function(mouse) { row.hovered(row.index, null, mouse) }
     onClicked: row.clicked(row.index)
   }
+
+  Binding { target: row; property: "isHovered"; value: hoverArea.containsMouse }
 }

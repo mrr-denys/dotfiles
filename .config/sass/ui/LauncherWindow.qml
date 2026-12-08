@@ -918,7 +918,7 @@ PanelWindow {
           look: window.look
           appLibrary: window.appLibrary
           zoom: window.zoom
-          onHovered: function(i, item, mouse) { if (!window.actionPanelOpen && pointerGate.moved(item, mouse)) window.select(i) }
+          onHovered: function(i, item, mouse) {}
           onClicked: function(i) { window.perform("open", i) }
         }
       }
@@ -1022,16 +1022,26 @@ PanelWindow {
           height: window.px(16)
           anchors.verticalCenter: parent.verticalCenter
 
-          // App mark: the launcher identity stays Tux, crisp at footer size.
-          Text {
-            anchors.centerIn: parent
+          // Footer identity: two-line menu mark, left-aligned inside 16px.
+          Item {
             visible: !window.toast
-            textFormat: Text.PlainText
-            text: "\uf31a"
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: window.px(15)
-            color: window.look.foreground
-            opacity: 0.9
+            anchors.fill: parent
+            anchors.leftMargin: window.px(1)
+
+            Rectangle {
+              y: window.px(4)
+              width: window.px(14)
+              height: Math.max(2, Math.round(window.px(2)))
+              radius: height / 2
+              color: "#e5e5e5"
+            }
+            Rectangle {
+              y: window.px(4) + Math.max(2, Math.round(window.px(2))) + window.px(4)
+              width: window.px(9)
+              height: Math.max(2, Math.round(window.px(2)))
+              radius: height / 2
+              color: "#e5e5e5"
+            }
           }
 
           Text {
@@ -1046,6 +1056,9 @@ PanelWindow {
         }
         Text {
           id: footerStatus
+          // Root view is identified by the menu mark alone; subviews and
+          // toasts still show their context text.
+          visible: !!window.toast || !window.atRoot
           anchors.verticalCenter: parent.verticalCenter
           textFormat: Text.PlainText
           text: window.toast ? window.toast.title : window.view.title
