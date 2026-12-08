@@ -25,11 +25,11 @@ var BUILTINS = [
   webSearch(FALLBACKS[1], ["ddg"]),
   {
     id: "builtin:menu",
-    title: "Sass Menu",
+    title: "General",
     subtitle: "Commands, apps and system actions",
     glyph: "\uf0c9",                     // nf-fa-bars
     keywords: ["menu", "sass", "commands", "actions", "settings"],
-    run: { push: { kind: "menu", menuId: "root", title: "Sass Menu" } },
+    run: { push: { kind: "menu", menuId: "root", title: "General" } },
     rootSearch: { when: "always" }
   },
   {

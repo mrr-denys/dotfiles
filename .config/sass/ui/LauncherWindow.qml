@@ -836,12 +836,10 @@ PanelWindow {
         anchors.right: parent.right
         anchors.rightMargin: window.px(16)
         anchors.verticalCenter: parent.verticalCenter
-        height: window.px(28)
-        width: quickAIRow.implicitWidth + window.px(20)
-        radius: window.px(10)
-        color: Util.alpha(window.look.foreground, quickAIMouse.containsMouse ? 0.12 : 0.06)
-        border.width: 1
-        border.color: Util.alpha(window.look.foreground, 0.12)
+        height: window.px(26)
+        width: quickAIRow.implicitWidth + window.px(18)
+        radius: window.px(9)
+        color: Util.alpha(window.look.foreground, quickAIMouse.containsMouse ? 0.12 : 0.07)
 
         Row {
           id: quickAIRow
@@ -853,14 +851,14 @@ PanelWindow {
             textFormat: Text.PlainText
             text: "Quick AI"
             color: window.look.foreground
-            opacity: quickAIMouse.containsMouse ? 1 : 0.75
+            opacity: quickAIMouse.containsMouse ? 0.95 : 0.7
             font.family: window.look.fontFamily
             font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
           }
 
           KeyHint {
             anchors.verticalCenter: parent.verticalCenter
-            keys: "Alt ↵"
+            keys: "↵"
             color: window.look.foreground
             zoom: window.zoom
           }
@@ -1015,19 +1013,30 @@ PanelWindow {
         spacing: window.px(8)
 
         Item {
+          id: footerMark
           width: window.px(16)
           height: window.px(16)
           anchors.verticalCenter: parent.verticalCenter
 
-          Text {
-            anchors.centerIn: parent
+          // App mark: the footer identity is the launcher itself, so it gets a
+          // crisp monochrome tile instead of a tiny nerd-font penguin.
+          Rectangle {
+            anchors.fill: parent
             visible: !window.toast
-            textFormat: Text.PlainText
-            text: ""
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: window.px(14)
-            color: window.look.foreground
-            opacity: 0.9
+            radius: window.px(4)
+            color: Util.alpha(window.look.foreground, 0.10)
+            border.width: 1
+            border.color: Util.alpha(window.look.foreground, 0.12)
+
+            Text {
+              anchors.centerIn: parent
+              text: "S"
+              color: window.look.foreground
+              opacity: 0.9
+              font.family: window.look.fontFamily
+              font.pixelSize: window.px(9)
+              font.weight: Font.DemiBold
+            }
           }
 
           Text {
