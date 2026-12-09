@@ -105,6 +105,8 @@ Item {
         try {
           var list = JSON.parse(text)
           address = RootSearch.findAppWindow(list, candidate.windowKeys)
+          // Hyprland addresses are hex; never hand anything else to the shell.
+          if (!/^0x[0-9a-f]+$/i.test(String(address))) address = ""
           minimized = list.some(function(c) {
             return String(c.address) === address && c.workspace && c.workspace.name === "special:minimized"
           })

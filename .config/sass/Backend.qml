@@ -403,8 +403,7 @@ Item {
       case "open-link":
         var files = ClipboardHistory.filePaths(e.text)
         var target = files.length ? files[0] : String(e.text || "").trim()
-        if (/^https?:/i.test(target)) Util.execArgv(["xdg-open", target])
-        else Util.execArgv(["xdg-open", target])
+        if (!backend.openTarget(target)) return { toast: { style: "failure", title: "Not a link or file" } }
         return { close: true }
       case "pin":
       case "unpin":
@@ -428,6 +427,17 @@ Item {
 
   function runShell(command) {
     if (command) Util.execDetached(command)
+  }
+
+  // Clipboard text is untrusted. Only open things that are actually links or
+  // absolute paths, and put them after -- so a leading dash cannot become an
+  // xdg-open option.
+  function openTarget(target) {
+    var t = String(target || "").trim()
+    if (!t) return false
+    if (!/^(https?:\/\/|file:\/\/)/i.test(t) && t.charAt(0) !== "/") return false
+    Util.execArgv(["xdg-open", "--", t])
+    return true
   }
 
   function recordVisit(id, query) {
@@ -500,7 +510,7 @@ Item {
             var missing = RootSearch.missingArgument(candidate.arguments, values)
             if (missing >= 0) throw new Error("Type a " + candidate.arguments[missing].placeholder.toLowerCase() + " first")
             backend.recordVisit(id, query)
-            Util.execArgv(["xdg-open", RootSearch.fillArguments(candidate.run.url, values)])
+            Util.execArgv(["xdg-open", "--", RootSearch.fillArguments(candidate.run.url, values)])
             return { close: true }
           }
           backend.recordVisit(id, query)
@@ -508,7 +518,7 @@ Item {
           if (candidate.run.push) return { push: candidate.run.push }
           return { close: true }
         case "fallback":
-          Util.execArgv(["xdg-open", RootSearch.fallbackUrl(candidate, query)])
+          Util.execArgv(["xdg-open", "--", RootSearch.fallbackUrl(candidate, query)])
           return { close: true }
         case "script":
           var script = candidate.script
@@ -735,7 +745,7 @@ Item {
         }
         var fallback = RootSearch.FALLBACKS.filter(function(f) { return f.id === (data && data.id) })[0]
         if (fallback) {
-          Util.execArgv(["xdg-open", RootSearch.fallbackUrl(fallback, data.query)])
+          Util.execArgv(["xdg-open", "--", RootSearch.fallbackUrl(fallback, data.query)])
           return { close: true }
         }
         // The calculator row is the query itself, evaluated again.

@@ -159,7 +159,7 @@ def load_config():
 
 
 def save_config(config):
-    write_atomic(CONFIG, json.dumps(config, indent=2, ensure_ascii=False) + "\n", mode=0o644)
+    write_atomic(CONFIG, json.dumps(config, indent=2, ensure_ascii=False) + "\n", mode=0o600)
 
 
 def load_state():
@@ -181,11 +181,15 @@ def progress(track, state, items):
     return done, total
 
 
-def open_command(target):
+def open_argv(target):
     target = os.path.expanduser(str(target))
     if target.startswith(("http://", "https://")):
-        return "xdg-open " + shlex.quote(target)
-    return "ghostty -e nvim " + shlex.quote(target)
+        return ["xdg-open", "--", target]
+    return ["ghostty", "-e", "nvim", "--", target]
+
+
+def open_command(target):
+    return " ".join(shlex.quote(part) for part in open_argv(target))
 
 
 def render_block(config, state):
@@ -263,7 +267,7 @@ def sync():
     backup = EXTENSION + ".bak.sass-learn"
     if not os.path.exists(backup):
         shutil.copy2(EXTENSION, backup)
-    write_atomic(EXTENSION, updated, mode=0o644)
+    write_atomic(EXTENSION, updated, mode=0o600)
 
     for key, track in config["tracks"].items():
         done, total = progress(slug(key), state, track.get("items") or [])
@@ -339,7 +343,7 @@ def next_item(track_filter=None, do_open=False):
     if do_open:
         target = item.get("open") or track.get("open")
         if target:
-            subprocess.Popen(open_command(target), shell=True, start_new_session=True)
+            subprocess.Popen(open_argv(target), start_new_session=True)
         else:
             print("No reference set for this item.")
 
@@ -542,11 +546,8 @@ def remove_track(track=None):
 
 
 def edit():
-    if shutil.which("omarchy-launch-editor"):
-        subprocess.Popen(["omarchy-launch-editor", CONFIG])
-    else:
-        editor = os.environ.get("EDITOR") or "nano"
-        subprocess.run([editor, CONFIG], check=False)
+    editor = os.environ.get("EDITOR") or "nano"
+    subprocess.run([editor, CONFIG], check=False)
     print("When done: sass-learn validate && sass-learn sync")
 
 
@@ -625,7 +626,7 @@ def doctor():
 
     print("tools:    " + ", ".join(
         "%s=%s" % (name, "yes" if shutil.which(name) else "no")
-        for name in ("gum", "notify-send", "omarchy-launch-browser", "omarchy-launch-editor")
+        for name in ("gum", "notify-send", "xdg-open", "ghostty", "nvim")
     ))
     try:
         with open(EXTENSION, "r", encoding="utf-8") as handle:

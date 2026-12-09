@@ -3,9 +3,9 @@
 set -uo pipefail
 
 start() {
-  pgrep -x quickshell >/dev/null && return 0
+  pidof -s quickshell >/dev/null && return 0
   QML2_IMPORT_PATH="$HOME/.config/sass/lib" setsid quickshell -c sass >/dev/null 2>&1 &
-  for _ in {1..30}; do pgrep -x quickshell >/dev/null && return 0; sleep 0.1; done
+  for _ in {1..30}; do pidof -s quickshell >/dev/null && return 0; sleep 0.1; done
 }
 
 case "${1:-toggle}" in
